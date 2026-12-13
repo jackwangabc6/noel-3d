@@ -1,0 +1,77 @@
+Versilian Studios LLC
+Versilian Community Sample Library (VCSL) and VSCO 2 Community Edition
+CC0 1.0 Universal. See cc0.txt.
+https://github.com/sgossner/VCSL
+https://github.com/sgossner/VSCO-2-CE
+
+These source files contain isolated acoustic instrument notes.
+This project trims, normalizes, resamples and concatenates the selected notes.
+All musical arrangements and synthesizer programming are part of this project.
+
+Source WAV files, pinned to the version used
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_C4_vl3_rr1.wav
+Git blob SHA-1 8a98b9adf092d11585c401889f4cc58c773e798b / piano / MIDI 60
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G3_mf1.wav
+Git blob SHA-1 a2f7fcc2bce81d039d9c0c529a94159f589f36e1 / harp / MIDI 55
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Sleigh%20Bells/Sleighbells_Hit_rr1_Mid.wav
+Git blob SHA-1 205c71fd44f04877c09f8dff4f7d2ec080380891 / sleigh / MIDI 70
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_C4_v1.wav
+Git blob SHA-1 6d81fcafba04ca992a8b85665a56e60337929ce0 / silk / MIDI 72
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_A3_v1_1.wav
+Git blob SHA-1 a57d0e5e328257ef14a3dd09b1debea045671527 / silk / MIDI 69
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr1.wav
+Git blob SHA-1 eb8c1aa8049e386288b71b7678098352a0c8f037 / bass / MIDI 36
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_D2_vl3_rr1.wav
+Git blob SHA-1 c34e3f61d8368f58ee441289e50578ae1bac8ba6 / piano / MIDI 38
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_A%232_vl3_rr1.wav
+Git blob SHA-1 eee7af318572e8cfe274ecdf26f280ada7ff4730 / piano / MIDI 46
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_E3_vl3_rr1.wav
+Git blob SHA-1 55c2d83a277a9696cf12f21e56d2aef9f5272590 / piano / MIDI 52
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_F%234_vl3_rr1.wav
+Git blob SHA-1 b6d3570f9d385f9bde8ffcf9e86bf794be8c3035 / piano / MIDI 66
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_C5_vl3_rr1.wav
+Git blob SHA-1 c53e8471e2859bca1b75221f1ae2e94e66248ba8 / piano / MIDI 72
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_G%235_vl3_rr1.wav
+Git blob SHA-1 d3f4ece960ea52e2bdf57432b5851fc082f35fb3 / piano / MIDI 80
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Zithers/Grand%20Piano%2C%20Steinway%20B/Sus/JHPiano_Sus_Close_D6_vl3_rr1.wav
+Git blob SHA-1 52bd5eabe5f5f75e6bd794cc1005a9c85c7fbcf1 / piano / MIDI 86
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A2_mf1.wav
+Git blob SHA-1 265383d75cb23b2882ca297e6c50908e3ec8247a / harp / MIDI 45
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_mf1.wav
+Git blob SHA-1 342eec5072e2c0a7fb7cb03b6f5b46d84ed6ac69 / harp / MIDI 62
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_mf1.wav
+Git blob SHA-1 748b4b1366616972c2a22e81fc48a86178801c45 / harp / MIDI 72
+
+https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G5_mf1.wav
+Git blob SHA-1 8e3593345c95368ae9d74591c1046d21de6a8e60 / harp / MIDI 79
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Violin%20Section/susVib/VlnEns_susVib_D3_v1.wav
+Git blob SHA-1 e47f9a53d487475fb049039ca7846e11c1ff830a / silk / MIDI 62
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_A2_v1_1.wav
+Git blob SHA-1 76df6b474aff133b2ac9d96bf2466cb6fd865c72 / silk / MIDI 57
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_F%231_v1_rr1.wav
+Git blob SHA-1 757d0487bc7ad3461aac13cdce1999fabb3952b3 / bass / MIDI 42
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_C%232_v1_rr1.wav
+Git blob SHA-1 16b7ca596182a49fe693b81ed925df8d2fc1be59 / bass / MIDI 49
+
+https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_G%232_v1_rr1.wav
+Git blob SHA-1 b32004f92c141a30ba5e314dd0cc1d2687b92856 / bass / MIDI 56

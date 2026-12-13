@@ -1,0 +1,41 @@
+<!doctype html><html><meta charset="utf-8"><title>NOËL · Offline MediaPipe check</title>
+<style>body{background:#071531;color:#def;font:15px/1.4 monospace}pre{white-space:pre-wrap}img{max-width:176px;max-height:125px;margin:8px}</style>
+<body><pre>MediaPipe / Local CPU Worker\n</pre>
+<script type="module">
+import {describe} from '/src/gestures.js'
+const log=s=>document.querySelector('pre').textContent+=s+'\n'
+const worker=new Worker('/src/hand-worker.js')
+worker.onerror=e=>log('ERROR '+e.message)
+function infer(command,bitmap,at) {
+  return new Promise((resolve,reject)=>{
+    const reply=e=>{
+      if(e.data.kind==='failed'){reject(Error(e.data.message));return}
+      resolve(e.data)
+    }
+    worker.onmessage=reply
+    worker.postMessage({command,frame:bitmap,at},bitmap?[bitmap]:[])
+  })
+}
+try{
+ const status=await infer('open')
+ log('Status '+status.kind)
+ let at=0
+ for(const url of ['right_hands.jpg','fist.jpg','pointing_up.jpg','thumb_up.jpg','/assets/kitten.png']){
+   const img=document.createElement('img')
+   img.src=url.startsWith('/')?url:'tmp/'+url
+   await img.decode()
+   document.body.append(img)
+   const bitmap=await createImageBitmap(img)
+   const ratio=img.naturalWidth/img.naturalHeight
+   const start=performance.now()
+   const input=await infer('frame',bitmap,at+=560)
+   log(url+' → '+input.landmarks.length+' hands · '+Math.round(performance.now()-start)+'ms')
+   for(const hand of input.landmarks){
+     const {open,closed,pinching,fist,palm,gap}=describe(hand,ratio)
+     log(JSON.stringify({open,closed,pinching,fist,palm,gap:gap.toFixed(2)}))
+   }
+ }
+ log('Complete')
+}catch(e){log('FAIL '+e.message+' '+e.stack)}
+finally{worker.terminate()}
+</script></body></html>

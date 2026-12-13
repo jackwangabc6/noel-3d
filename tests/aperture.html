@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Hand flexion</title>
+<style>body{background:#031329;color:white}pre{font:15px/1.55 monospace;white-space:pre-wrap}</style>
+<pre>Finger extension · MediaPipe</pre>
+<script type="module">
+import {describe,GestureState} from '/src/gestures.js'
+const worker=new Worker('/src/hand-worker.js')
+const report=v=>document.querySelector('pre').textContent+='\n'+v
+let now=0
+async function read(command,frame){
+  return new Promise((resolve,reject)=>{
+    worker.onerror=reject
+    worker.onmessage=({data})=>data.kind==='failed'?reject(Error(data.message)):resolve(data.landmarks)
+    worker.postMessage({command,frame,at:now+=560},frame?[frame]:[])
+  })
+}
+try{
+  await read('open')
+  const data={}
+  for(const id of ['fist','right_hands','thumb_up','pointing_up']){
+    const img=new Image()
+    img.src='tmp/'+id+'.jpg'
+    await img.decode()
+    const ratio=img.naturalWidth/img.naturalHeight
+    // The VIDEO tracker follows its previous ROI for the first frame after
+    // a hard cut. Record the transition and check the settled detection.
+    let values
+    const counts=[]
+    for(let frame=0;frame<5;frame++){
+      values=await read('frame',await createImageBitmap(img))
+      counts.push(values.length)
+    }
+    report('tracked hands '+counts.join(','))
+    data[id]=values.map(hand=>hand.map(p=>({...p,x:p.x*ratio,z:p.z*ratio})))
+    report(id+' · '+JSON.stringify(values.map(hand=>{
+      const d=describe(hand,ratio)
+      return {openness:+d.openness.toFixed(4),fist:d.fist,palm:d.palm,pinching:d.pinching}
+    })))
+  }
+  const closed=data.fist[0],palms=data.right_hands
+  if(!describe(closed,1).fist||describe(closed,1).openness>.03)throw Error('fist endpoint')
+  if(palms.length!==2||palms.some(hand=>!describe(hand,1).palm||describe(hand,1).openness<.97))throw Error('palm endpoint')
+  report('PASS')
+}catch(e){report('FAIL '+e.message)}
+finally{worker.terminate()}
+</script>

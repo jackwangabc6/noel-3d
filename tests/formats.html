@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Recorder formats</title>
+<style>body{background:#061632;color:white;font:16px/1.55 monospace}</style>
+<pre>Rendering capabilities\n</pre>
+<script type="module">
+const say=x=>document.querySelector('pre').textContent+='\n'+x
+for(const codec of ['avc1.4D4028','avc1.42E028','vp09.00.41.08']){
+ try{
+ const {supported}=await VideoEncoder.isConfigSupported({codec,width:1920,height:1080,framerate:30,bitrate:12e6})
+ say(codec+' '+supported)
+ }catch(error){say(error.message)}
+}
+for(const codec of ['mp4a.40.2','opus']){
+ try{
+ const {supported}=await AudioEncoder.isConfigSupported({codec,numberOfChannels:2,sampleRate:48000,bitrate:192000})
+ say(codec+' '+supported)
+ }catch(error){say(error.message)}
+}
+for(const mime of ['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus'])say(mime+' '+MediaRecorder.isTypeSupported(mime))
+</script>

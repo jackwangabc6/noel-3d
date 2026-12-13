@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>NOËL · Pinch to photo</title>
+<link rel="stylesheet" href="/noel.css"><link rel="stylesheet" href="/photos.css">
+<style>pre{position:fixed;left:8px;bottom:20px;z-index:400;color:white;background:#06152aee;padding:15px;font:15px/1.6 monospace}</style>
+<pre>Gesture to photo integration</pre>
+<script type="module">
+const report=t=>document.querySelector('pre').textContent+='\n'+t
+const assert=(ok,label)=>{if(!ok)throw Error(label);report(label)}
+try{
+ const page=await (await fetch('/index.html')).text()
+ const fixture=new DOMParser().parseFromString(page,'text/html')
+ for(const e of fixture.body.children)if(!['SCRIPT','NOSCRIPT'].includes(e.tagName))document.body.append(e.cloneNode(true))
+ document.body.classList.add('ready')
+ const {Hands}=await import('/src/hands.js')
+ const {Album}=await import('/src/photos.js')
+ const {Motion}=await import('/src/motion.js')
+ const clips=[]
+ const app={m:new Motion(),audio:{effect:id=>clips.push(id)},scatter:()=>{},get focused(){return this.album.focused}}
+ const album=app.album=new Album(app)
+ for(const [index,name] of ['kitten','express'].entries()){
+   const file=await (await fetch('/assets/'+name+'.png')).blob()
+   album.mount({file,thumb:file,ratio:1,sample:true})
+   await album.items[index].img.decode()
+   album.boxes.push({x:(index?.8:.31)*innerWidth,y:.29*innerHeight,w:85,h:85,pad:6,opacity:1,tilt:0})
+ }
+ const hands=new Hands(app)
+ hands.active=true
+ function input(x,gap,at){
+   const p=Array.from({length:21},()=>({x,y:.55}))
+   p[0]={x,y:.73}
+   for(let i=0;i<4;i++)for(let k=0;k<4;k++)p[5+i*4+k]={x:x+(i-1.5)*.065,y:[.52,.427,.374,.31][k]}
+   p[4]={x:p[8].x-gap,y:.31}
+   hands.detect([p],at,1)
+ }
+ for(const t of [0,55])input(.37,.02,t)
+ assert(!album.focused,'No grab on a fleeting pinch')
+ input(.37,.02,133)
+ assert(album.selected===1&&album.handHeld,'Grabbed the nearest print on the right')
+ await album.animation.finished
+ assert(!document.querySelector('#focus').hidden&&document.querySelector('#universe').inert,'Focus layer is active')
+ for(const t of [201,270,359])input(.39,.077,t)
+ assert(album.handHeld,'Held through minor finger movement')
+ for(const t of [444,512,589])input(.39,.15,t)
+ assert(album.closing,'Release starts the return animation')
+ await album.animation.finished
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+ assert(!album.focused&&document.querySelector('#focus').hidden&&!document.querySelector('#universe').inert,'Returned to original scene')
+ assert(clips.join(',')==='photo,return','Exactly one bell and one return cue')
+ hands.stop()
+ report('PASS')
+}catch(err){report('FAIL '+err.message);console.error(err)}
+</script>

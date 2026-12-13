@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Rendering check</title><pre></pre>
+<script type="module">
+import * as THREE from '/vendor/three.module.min.js'
+const gl=document.createElement('canvas').getContext('webgl2')
+const summary={three:THREE.REVISION,webgl2:!!gl,screen:[innerWidth,innerHeight,devicePixelRatio],secure:isSecureContext, audio:!!window.AudioContext, hands:!!navigator.mediaDevices?.getUserMedia,offscreen:!!window.OffscreenCanvas}
+if(gl) {summary.renderer=gl.getParameter(gl.RENDERER); summary.pixels=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); summary.halfFloat=!!gl.getExtension('EXT_color_buffer_float')}
+document.querySelector('pre').textContent=JSON.stringify(summary,null,2)
+</script>

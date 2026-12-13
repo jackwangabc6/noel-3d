@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Stream test</title>
+<style>body{background:#051735;color:#dff;font:16px monospace}canvas{height:180px}</style>
+<canvas width="640" height="480"></canvas><pre id="result">Testing movement from public MediaPipe images through a canvas stream…</pre>
+<script type="module">
+import {VideoReader} from '/src/camera.js'
+import {GestureState} from '/src/gestures.js'
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const report=t=>document.querySelector('pre').textContent+='\n'+t
+const load=async name=>{const img=new Image();img.src='tmp/'+name+'.jpg';await img.decode();return img}
+const [both,fist]=await Promise.all([load('right_hands'),load('fist')])
+const gestures=new GestureState()
+const actions=[]
+const seen=[],costs=[]
+const stream=canvas.captureStream(25)
+const reader=new VideoReader((hands,at,aspect)=>{
+ const cmd=gestures.update(hands,at,aspect)
+ seen.push(hands.length)
+ costs.push(performance.now()-at)
+ if(cmd.action){report('Action: '+cmd.action);actions.push(cmd.action)}
+ if(cmd.scale!==null)actions.push('zoom')
+},report)
+let tick
+let mode=0
+function draw(){
+ ctx.fillStyle='#efefef'
+ ctx.fillRect(0,0,640,480)
+ if(mode===0)ctx.drawImage(fist,90,0,460,480)
+ if(mode===1)ctx.drawImage(both,both.width*.493,0,both.width*.507,both.height,116,0,406,480)
+ if(mode===2)ctx.drawImage(both,0,50,640,380)
+ tick=requestAnimationFrame(draw)
+}
+draw()
+try{
+  await reader.connect(stream)
+  report('Reader: '+(reader.worker?'Worker':'Main thread')+' connected')
+  for(const phase of ['Fist','One open palm','Both hands','Blank']){
+    const a=seen.length
+    await new Promise(r=>setTimeout(r,1666))
+    const frames=seen.length-a
+    report(phase+' · '+frames+' frames · counts: '+seen.slice(a).join(''))
+    mode++
+  }
+  reader.stop()
+  report('Mean inference: '+(costs.reduce((a,b)=>a+b)/costs.length).toFixed(1)+' ms')
+  report('Track state: '+stream.getTracks()[0].readyState)
+  report(['gather','scatter','zoom'].every(a=>actions.includes(a))&&stream.getTracks()[0].readyState==='ended'?'PASS':'FAIL')
+}catch(err){report('FAIL '+err.message)}
+finally{cancelAnimationFrame(tick);reader.stop()}
+</script>

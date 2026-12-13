@@ -1,0 +1,45 @@
+<!doctype html><html><meta charset="utf-8"><title>NOËL · Audio quality control</title>
+<style>body{background:#061532;color:white;font:14px/1.5 monospace;white-space:pre-wrap}</style>
+<body><pre id="meter">Offline stereo master\n</pre>
+<script type="module">
+import {scores} from '/src/scores.js'
+import {Orchestra} from '/src/instruments.js'
+const out=document.querySelector('#meter')
+const report=t=>out.textContent+=t+'\n'
+const round=v=>Number(v.toFixed(3))
+const sampleRate=32000
+const duration=13
+const db=x=>round(20*Math.log10(Math.max(1e-10,x)))
+async function render(label,score,enabled=true,fx=true){
+  const ctx=new OfflineAudioContext(2,sampleRate*duration,sampleRate)
+  const band=new Orchestra(ctx)
+  band.music.gain.value=enabled?.66:0
+  band.fx.gain.value=fx?.49:0
+  const bus=ctx.createGain()
+  bus.gain.value=.59
+  bus.connect(band.music)
+  for(const e of score.events)if(e.time<=duration)band.play(bus,e.voice,e.key,e.time,e.len,e.gain,e.pan)
+  if(fx){band.cue('photo');band.cue('bloom',.65,.18)}
+  const data=await ctx.startRendering()
+  const left=data.getChannelData(0),right=data.getChannelData(1)
+  let sum=0,peak=0,summed=0,clips=0,first=0,last=0
+  left.forEach((s,i)=>{
+    sum+=s*s
+    summed+=(s-right[i])**2
+    peak=Math.max(peak,Math.abs(s),Math.abs(right[i]))
+    clips+=Number(Math.max(Math.abs(s),Math.abs(right[i]))>=1)
+    if(i<sampleRate*.6)first+=s*s
+    if(i>sampleRate*12)last+=s*s
+  })
+  const rms=Math.sqrt(sum/left.length)
+  const pass=enabled?rms>.01&&clips===0&&summed>0:fx?first>.1&&last<.0001:sum===0&&peak===0
+  report([pass?'PASS':'FAIL',label,'peak '+db(peak),'RMS '+db(rms),'dBFS','clipped '+clips].join(' | '))
+}
+try{
+ for(const [name,score] of Object.entries(scores))await render(name,score)
+ await render('FX only',scores.wish,false,true)
+ await render('both off',scores.wish,false,false)
+ await render('music only',scores.wish,true,false)
+ report('complete')
+}catch(error){report('FAIL '+error.stack)}
+</script></body></html>

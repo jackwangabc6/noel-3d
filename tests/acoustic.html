@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Acoustic playback</title>
+<style>body{background:#05132b;color:#fff;font:14px/1.5 monospace}</style>
+<pre>Local orchestra</pre>
+<button hidden>Save listening copy</button>
+<script type="module">
+import {loadEnsemble} from '/src/instruments.js'
+import {playScore,program,RATE,LENGTH} from '/src/film.js'
+import {download} from '/src/card.js'
+const report=t=>document.querySelector('pre').textContent+='\n'+t
+function wav(mix){
+  const size=mix.length*4
+  const raw=new ArrayBuffer(44+size)
+  const view=new DataView(raw)
+  function put(i,str){for(let j=0;j<str.length;j++)view.setUint8(i+j,str.charCodeAt(j))}
+  const u16=(i,v)=>view.setUint16(i,v,true)
+  const u32=(i,v)=>view.setUint32(i,v,true)
+  put(0,'RIFF');u32(4,size+36);put(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,2)
+  u32(24,RATE);u32(28,RATE*4);u16(32,4);u16(34,16);put(36,'data');u32(40,size)
+  for(let c=0;c<2;c++){
+    const data=mix.getChannelData(c)
+    for(let i=0;i<data.length;i++)view.setInt16(44+i*4+c*2,Math.round(data[i]*32767),true)
+  }
+  return new Blob([raw],{type:'audio/wav'})
+}
+const db=x=>(20*Math.log10(Math.max(1e-10,x))).toFixed(2)
+try{
+ const count=await loadEnsemble()
+ report('Acoustic samples decoded: '+count)
+ if(count!==22)throw Error('Missing real instrument samples')
+ for(const track of ['wish','dawn','silent','jazz']){
+   const settings={track,music:true,fx:true,volume:.66,fireworks:true}
+   const cues=program(settings,false)
+   const mix=await playScore(settings,cues)
+   if(mix.length!==RATE*LENGTH)throw Error('Invalid track length')
+   let peak=0,stereo=0,energy=0,cross=0
+   const L=mix.getChannelData(0), R=mix.getChannelData(1)
+   for(let i=0;i<mix.length;i++){
+      peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]))
+      energy+=L[i]*L[i]+R[i]*R[i]
+      stereo+=Math.abs(L[i]-R[i])
+      if(i>RATE*9.35&&i<RATE*10.08)cross+=Math.abs(L[i])
+   }
+   report(track+' • peak '+db(peak)+' dBFS, RMS '+db(Math.sqrt(energy/mix.length/2))+' dBFS · stereo energy '+Math.round(stereo)+' · transition energy '+Math.round(cross))
+   if(!(peak<1&&peak>.1&&cross>5&&stereo>100))throw Error('Peak, stereo or transition issue')
+   if(track==='wish'){
+     const button=document.querySelector('button')
+     button.onclick=()=>download(wav(mix),'Noel-orchestra-check.wav')
+     button.hidden=false
+   }
+ }
+ report('PASS')
+}catch(err){report('FAIL '+err)}
+</script>

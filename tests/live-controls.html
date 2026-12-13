@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>NOËL · Moving palm stream</title>
+<link rel="stylesheet" href="/noel.css"><link rel="stylesheet" href="/hands.css"><link rel="stylesheet" href="/photos.css">
+<style>pre{position:fixed;bottom:5px;left:8px;max-width:80vw;white-space:pre-wrap;z-index:360;padding:12px;background:#051329df;font:12px/1.48 monospace;color:white}</style>
+<pre>Public test pictures → camera stream → MediaPipe → browser scene</pre>
+<script type="module">
+const report=v=>document.querySelector('pre').textContent+='\n'+v
+const check=(ok,why)=>{if(!ok)throw Error(why);report(why)}
+const canvas=document.createElement('canvas')
+canvas.width=640
+canvas.height=480
+const ctx=canvas.getContext('2d')
+const load=async name=>{const img=new Image();img.src='/tests/tmp/'+name+'.jpg';await img.decode();return img}
+const [both,fist]=await Promise.all([load('right_hands'),load('fist')])
+const stream=canvas.captureStream(25)
+let reader,tracker,animation
+try{
+  const fixture=new DOMParser().parseFromString(await (await fetch('/index.html')).text(),'text/html')
+  for(const e of fixture.body.children)if(!['SCRIPT','NOSCRIPT'].includes(e.tagName))document.body.append(e.cloneNode(true))
+  const {prefs}=await import('/src/interface.js')
+  prefs.rotationGain=2
+  prefs.spreadGain=1
+  prefs.auto=prefs.fireworks=prefs.fx=prefs.music=false
+  const {app}=await import('/src/app.js')
+  const {Hands}=await import('/src/hands.js')
+  const {VideoReader}=await import('/src/camera.js')
+  const {GestureState}=await import('/src/gestures.js')
+  for(let i=0;i<300&&!document.body.classList.contains('ready');i++)await new Promise(requestAnimationFrame)
+  const {m,stage}=app
+  m.finish()
+  app.sync()
+  tracker=app.hands=new Hands(app)
+  tracker.active=true
+  const ref=new GestureState()
+  let phase=0,offset=90
+  const samples=[]
+  let old=0,maxError=0,failure=null
+  function draw(){
+    ctx.fillStyle='#efefef'
+    ctx.fillRect(0,0,640,480)
+    if(phase===0||phase===4)ctx.drawImage(fist,90,0,460,480)
+    if(phase===1||phase===2||phase===3){
+      ctx.drawImage(both,both.width*.493,0,both.width*.507,both.height,offset,0,406,480)
+    }
+    if(phase===5)ctx.drawImage(both,0,50,640,380)
+    animation=requestAnimationFrame(draw)
+  }
+  draw()
+  reader=new VideoReader((points,at,aspect)=>{
+    const baseline=ref.update(points,at,aspect,m.targetZoom,{rotationGain:1})
+    old+=baseline.rotate
+    tracker.detect(points,at,aspect)
+    maxError=Math.max(maxError,Math.abs(m.targetTurn-2*old))
+    samples.push({phase,count:points.length,turn:m.targetTurn,amount:stage.u.spread.value,ms:performance.now()-at})
+    if(phase===2)offset+=8
+    if(phase===3)offset-=8
+  },why=>{failure=why})
+  await reader.connect(stream)
+  for(const id of ['fist','palm','right','left','fist again','two hands','absent']){
+    const start=samples.length,turn=m.targetTurn
+    const limit=performance.now()+6000
+    while(samples.length<start+19&&performance.now()<limit&&!failure)await new Promise(requestAnimationFrame)
+    if(failure||samples.length<start+19)throw Error(failure||'Stream timeout')
+    const group=samples.slice(start)
+    const value=group.at(-1).amount,delta=m.targetTurn-turn
+    const speed=group.reduce((s,p)=>s+p.ms,0)/group.length
+    report(id+' · spread '+value.toFixed(3)+' · turn '+delta.toFixed(3)+' rad · '+speed.toFixed(1)+' ms')
+    if((phase===0||phase===4)&&value>.05)throw Error('Did not close')
+    if(phase>=1&&phase<=3&&value<.95)throw Error('Lost open hand')
+    if(phase===2&&delta>-.85)throw Error('Missing mirrored left rotation')
+    if(phase===3&&delta<.85)throw Error('Missing mirrored right rotation')
+    if(phase===5&&group.filter(p=>p.count===2).length<10)throw Error('Lost zoom')
+    if(phase===5&&group.some(p=>p.amount>.05))throw Error('Single-palm flash disturbed spread while entering zoom')
+    if(phase===6&&value>.05)throw Error('Tracking loss changed the spread')
+    if(phase===6&&group.at(-1).count!==0)throw Error('Tracking after loss')
+    phase++
+  }
+  check(maxError<.000001,'Default equals 2× baseline on every frame · '+samples.length+' detections')
+  check(stage.renderer.getContext().getError()===0,'WebGL error 0')
+  reader.stop()
+  check(stream.getTracks()[0].readyState==='ended','Sample stream stopped')
+  report('PASS')
+}catch(error){report('FAIL '+error.message);console.error(error)}
+finally{reader?.stop();tracker?.stop();cancelAnimationFrame(animation);stream.getTracks().forEach(t=>t.stop())}
+</script>

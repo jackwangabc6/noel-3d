@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Animation frames</title>
+<link rel="stylesheet" href="/noel.css">
+<style>body{background:#051735;color:#dff;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;overflow:auto;height:auto}canvas{width:100%;display:block}article{position:relative}b{position:absolute;font-size:13px;top:6px;left:8px}</style>
+<script type="module">
+import {Stage} from '/src/stage.js'
+import {Fireworks} from '/src/fireworks.js'
+import {composite} from '/src/card.js'
+const stage=new Stage(document.createElement('canvas')), m=stage.motion
+const show=new Fireworks(stage,()=>{})
+await stage.resize(960,540)
+stage.setSize(1)
+await Promise.all(['400 70px Vibes','italic 500 32px Noel'].map(key=>document.fonts.load(key)))
+m.play()
+for(const t of [1.67,3.32,4.6,5.8,7.11,8.82,10.75,11.54,13]){
+ m.time=m.wind=t
+ m.elapsed=t
+ if(t===10.75){
+  m.finish()
+  show.launch(.239,.66,0,.184,-.65)
+  show.launch(.76,.716,1,.151,-.39)
+  show.launch(.863,.557,2,.094,-.17)
+ }
+ if(t===13)m.spread=1
+ show.show(0,.55)
+ stage.draw(0)
+ const el=document.createElement('article')
+ const canvas=document.createElement('canvas')
+ canvas.width=960
+ canvas.height=540
+ composite(canvas,stage,null,{alpha:stage.state.reveal,settings:{wish:'Merry Christmas',name:'Your Name'}})
+ const label=document.createElement('b');label.textContent=t+' s'
+ el.append(canvas,label)
+ document.body.append(el)
+}
+</script>

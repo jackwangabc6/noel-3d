@@ -1,0 +1,45 @@
+.now{display:flex;align-items:center;gap:13px;margin-top:3px}
+.record{flex:none;width:57px;height:57px;display:grid;place-items:center;border-radius:50%;color:#ffe3aa;background:repeating-radial-gradient(#1b37592e 0px 2px,#8aafd01c 2.5px 3px),conic-gradient(from -30deg,#153c52,#142134,#526474,#112845,#1d354c,#0e1d39,#153c52);border:1px solid #ffe7ad42}
+.record svg{width:33px;height:33px;padding:7px;border-radius:50%;color:#28384a;background:#ffdf9b}
+#music-state{font-size:11px;letter-spacing:.1em;color:var(--gold)}
+#song-title{display:block;line-height:1.35;overflow-wrap:anywhere;font:600 16px/1.36 Noel,Georgia,serif!important;letter-spacing:.005em}
+#inside #artist{font-size:12px}
+.transport,.volume,.toggles,.track-row,.official-row,.official summary{display:flex;align-items:center;justify-content:space-between}
+.transport{justify-content:center;gap:23px;margin:14px 0}
+#play{width:44px;height:44px;letter-spacing:0}
+#play svg{width:23px;height:23px;stroke-width:2}
+.volume{color:#d3e0f1;gap:10px}
+.volume svg{width:18px}
+.volume input{min-width:0;flex:1;height:5px;cursor:pointer;accent-color:#ffe1a3;margin:8px 0}
+.volume output{font-size:12px;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.toggles{margin-top:8px;border-bottom:1px solid var(--hair);padding-bottom:9px;gap:20px}
+.toggles .switch{font-size:13px;gap:10px}
+.panel h3{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.055em;margin:14px 0 6px}
+#tracks{display:grid;gap:2px;margin:0 -8px 13px}
+.track{flex:1;min-width:0;justify-content:flex-start;gap:12px;font-size:13px;padding:7px 10px;text-align:left;border-radius:13px}
+.track[aria-pressed=true]{background:#fce8ba13;color:var(--gold)}
+.track .number{font:600 15px Noel,serif;color:#c1cae1af}
+.track .track-label{display:grid;min-width:0}
+.track .track-label>span{overflow:hidden;text-overflow:ellipsis}
+.track small,.official-row small{color:var(--muted);font-size:11px}
+.track svg{margin-left:auto;width:16px;opacity:0;color:var(--gold)}
+.track[aria-pressed=true] svg{opacity:1}
+.track:hover{background:#dee8ff0d}
+.official{border-top:1px solid var(--hair);margin-top:17px;padding-top:13px;color:#f4e3bb}
+.official summary{cursor:pointer;font-size:13px;list-style:none}
+.official summary::-webkit-details-marker{display:none}
+.official summary svg{height:16px}
+.official[open] summary svg{transform:rotate(90deg)}
+.official-row{gap:10px;margin-top:9px}
+.official-row a{flex:1;display:grid;gap:2px;text-decoration:none;color:white;font-size:13px}
+.official-row a:hover{color:var(--gold)}
+.official-row a svg{width:14px;height:14px;vertical-align:middle;color:var(--gold)}
+.official-row button svg{width:16px}
+.original-pick{margin:12px 0 6px;padding:12px 10px 10px 13px;background:linear-gradient(115deg,#d9b46a1f,#96364c14);border:1px solid #dfc28236;border-radius:14px}
+.original-pick .official-row{margin:0}
+.original-pick .official-row a span{color:var(--ivory);line-height:1.35}
+.original-pick .official-row small{color:#e7ca94}
+.original-pick .plain{background:#fee3a118;color:var(--gold)}
+#inside .original-pick p{font-size:11px;margin-top:6px;line-height:1.55}
+@media(max-height:650px){.original-pick{margin-top:9px;padding:9px}.original-pick .official-row a{font-size:12px}}
+@media(max-width:346px){.toggles{gap:12px}.toggles .switch{gap:6px;font-size:12px}}

@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8"><base href="/"><title>NOËL · Continuous controls</title>
+<link rel="stylesheet" href="/noel.css"><link rel="stylesheet" href="/panels.css">
+<link rel="stylesheet" href="/hands.css"><link rel="stylesheet" href="/photos.css">
+<style>pre{position:fixed;bottom:4px;left:8px;max-width:75vw;white-space:pre-wrap;background:#02142deb;padding:11px;font:12px/1.44 monospace;color:#fff;z-index:250}</style>
+<pre>Hand motion → live particle scene</pre>
+<script type="module">
+const report=v=>document.querySelector('pre').textContent+='\n'+v
+const check=(ok,why)=>{if(!ok)throw Error(why);report(why)}
+function hand(t,x=.51){
+  const p=Array.from({length:21},()=>({x,y:.53,z:0}))
+  p[0]={x,y:.731,z:0}
+  for(let j=0;j<4;j++){
+    const dx=(j-1.5)*.068,base=5+j*4
+    const h=[.98,1.03,.957,.8][j]
+    const bend=[0,-.068-.025*t,-.018-.14*t,.058-.278*t]
+    for(let k=0;k<4;k++){
+      p[base+k]={x:x+dx,y:.52+h*bend[k],z:[0,-.047,-.065,-.03][k]*(1-t)}
+    }
+  }
+  p[4]={x:x-.186,y:.55,z:-.011}
+  return p
+}
+try{
+  const page=await (await fetch('/index.html')).text()
+  const fixture=new DOMParser().parseFromString(page,'text/html')
+  for(const e of fixture.body.children)if(!['SCRIPT','NOSCRIPT'].includes(e.tagName))document.body.append(e.cloneNode(true))
+  const {prefs,sheet,showSettings}=await import('/src/interface.js')
+  prefs.rotationGain=2
+  prefs.spreadGain=1
+  prefs.auto=prefs.fireworks=false
+  const {app}=await import('/src/app.js')
+  for(let i=0;i<300&&!document.body.classList.contains('ready');i++)await new Promise(requestAnimationFrame)
+  check(document.body.classList.contains('ready'),'App ready')
+  const {Hands}=await import('/src/hands.js')
+  const hands=app.hands=new Hands(app)
+  const {m,stage}=app
+  m.finish()
+  app.sync()
+  hands.active=true
+  let at=0
+  const feed=(points,n=1)=>{
+    for(let i=0;i<n;i++){
+      hands.detect(points,at+=53,1)
+      m.advance(.053)
+    }
+    stage.draw(0)
+    return stage.u.spread.value
+  }
+  const open=[0,.24,.39,.53,.67,.8,1].map(t=>feed([hand(t)],18))
+  report('open · '+open.map(x=>x.toFixed(3)).join(' → '))
+  check(open[0]===0&&open.at(-1)===1&&open.slice(1).every((x,i)=>x>open[i]+.035),'Shader follows every partial position')
+  const closing=[.8,.67,.53,.39,.24,0].map(t=>feed([hand(t)],18))
+  report('close · '+closing.map(x=>x.toFixed(3)).join(' → '))
+  check(closing.every((x,i)=>Math.abs(open[5-i]-x)<.017),'Closing reverses the stroke')
+  const mid=feed([hand(.53)],18)
+  check(Math.abs(feed([],10)-mid)<.01,'No jump after a tracking gap')
+  const held=feed([hand(.53)],15)
+  feed([hand(1,.35),hand(1,.65)],4)
+  feed([hand(1,.21),hand(1,.79)],5)
+  check(m.zoom>1.45&&Math.abs(m.spread-held)<.01,'Two hands zoom without changing the volume')
+  const before=m.targetTurn
+  feed([hand(.53)],11)
+  feed([hand(.53,.445)],4)
+  check(m.targetTurn>before+.44,'One palm rotates the tree')
+  showSettings(app)
+  const normal=feed([hand(.53)],16)
+  prefs.spreadGain=2
+  const early=feed([hand(.53)],16)
+  const meter=document.querySelector('#hand-live meter')
+  report('gain · '+normal.toFixed(3)+' → '+early.toFixed(3))
+  check(early>normal+.1&&Math.abs(meter.value-early)<.002&&!meter.parentElement.hidden,'Live settings show the current opening')
+  const pinch=hand(1)
+  pinch[4]={...pinch[8],x:pinch[8].x-.02}
+  feed([pinch],8)
+  check(!app.album.focused&&document.querySelector('#cursor').hidden&&Math.abs(m.spread-early)<.01,'No accidental selection in settings')
+  sheet.hide()
+  hands.stop()
+  check(!hands.reader&&document.querySelector('#tracker').hidden,'No physical camera requested')
+  check(stage.renderer.getContext().getError()===0,'WebGL error 0')
+  report('PASS')
+}catch(error){report('FAIL '+error.message);console.error(error)}
+</script>

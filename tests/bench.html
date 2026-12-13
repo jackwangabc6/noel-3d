@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>NOËL · Playback performance</title>
+<style>body{margin:0;background:#06162c;color:#fff}canvas{width:100vw;height:100dvh;display:block}pre{position:absolute;top:20px;left:20px;background:#041728bb;padding:15px}</style>
+<canvas></canvas><pre>WebGL playback</pre>
+<script type="module">
+import {Stage} from '/src/stage.js'
+import {Fireworks} from '/src/fireworks.js'
+import {planPrints} from '/src/layout.js'
+const say=x=>document.querySelector('pre').textContent+='\n'+x
+const stage=new Stage(document.querySelector('canvas'))
+await stage.resize()
+const items=Array.from({length:10},(_,i)=>({ratio:i%2?1.5:.76}))
+const show=new Fireworks(stage,()=>{})
+let n=0
+stage.animate=(dt,m,s)=>{
+  show.show(dt,.517)
+  n+=planPrints(stage,items,s).length
+}
+const m=stage.motion
+m.finish()
+show.begin()
+let prev=0,start=0
+const intervals=[]
+function loop(now){
+  if(!start)start=now
+  const time=(now-start)/1000
+  const dt=prev?(now-prev)/1000:0
+  if(time>1)intervals.push(dt)
+  prev=now
+  if(time>5.3&&time<5.5&&!m.scatter)m.setScatter(true)
+  if(time>8.55&&m.scatter)m.setScatter(false)
+  stage.draw(Math.min(.15,dt),false,.21)
+  stage.adapt(dt)
+  if(time<12)requestAnimationFrame(loop)
+  else{
+    const mean=intervals.reduce((a,b)=>a+b)/intervals.length
+    intervals.sort((a,b)=>a-b)
+    const percentile=q=>(intervals[Math.floor(q*intervals.length)]*1000).toFixed(1)
+    say([innerWidth+'×'+innerHeight,'buffer '+stage.canvas.width+'×'+stage.canvas.height,intervals.length+' frames after warm-up'].join(' · '))
+    say('Mean '+(1/mean).toFixed(1)+' fps, median '+percentile(.5)+' ms, p95 '+percentile(.95)+' ms')
+    say('Photo transforms '+n+' · WebGL error '+stage.renderer.getContext().getError())
+    say('Completed')
+  }
+}
+requestAnimationFrame(loop)
+</script>
