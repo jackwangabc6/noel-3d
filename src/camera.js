@@ -4,7 +4,8 @@ import { createWorker } from './resources.js'
 // Keep at most one bitmap and one inference in flight. A slow device discards
 // intervening frames rather than letting stale gestures queue up.
 export class VideoReader {
-  constructor(onHands,onError){
+  constructor(onHands,onError,onFrame){
+    this.onFrame=onFrame
     this.onHands=onHands
     this.onError=onError
     this.video=document.createElement('video')
@@ -67,7 +68,13 @@ export class VideoReader {
     this.loop=now=>{
       if(this.closed)return
       this.timer=requestAnimationFrame(this.loop)
-      if(this.busy||this.video.readyState<2||this.video.currentTime===this.frameTime)return
+      if(this.video.readyState<2)return
+      // Keep the picture live even while inference is busy.
+      if(this.onFrame&&this.video.currentTime!==this.previewTime){
+        this.previewTime=this.video.currentTime
+        this.onFrame()
+      }
+      if(this.busy||this.video.currentTime===this.frameTime)return
       const interval=this.worker?47:86
       if(now-this.last<interval)return
       this.last=now

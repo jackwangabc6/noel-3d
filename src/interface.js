@@ -5,7 +5,7 @@ const storageKey='noel.aurora.settings.v1'
 const defaults={
   name:'Your Name',wish:'Merry Christmas',volume:.66,music:true,fx:true,track:'wish',
   look:'silver',rotationGain:tuning.rotationGain.initial,spreadGain:tuning.spreadGain.initial,
-  auto:true, fireworks:true, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches
+  showCamera:true, auto:true, fireworks:true, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 function settings() {
   try {
@@ -110,6 +110,34 @@ export function reflectLook(){
   }
 }
 
+export function previewPanel(){
+  const choice=(camera,label)=>`<label>
+    <input type="radio" name="preview" value="${camera?'camera':'gestures'}" ${prefs.showCamera===camera?'checked':''}>
+    <span>${icon(camera?'camera':'hand')}${label}</span>
+  </label>`
+  return `<section class="preview-panel" role="radiogroup" aria-labelledby="preview-label">
+    <strong id="preview-label">Preview</strong>
+    <div class="preview-body">
+      <canvas id="preview-sample" width="320" height="240" aria-hidden="true" hidden></canvas>
+      <div class="preview-choices">
+        ${choice(false,'Show gestures')}
+        ${choice(true,'Show camera')}
+      </div>
+    </div>
+  </section>`
+}
+export function bindPreview(hands){
+  for(const input of sheet.inside.querySelectorAll('input[name="preview"]')){
+    input.onchange=()=>{
+      if(!input.checked)return
+      prefs.showCamera=input.value==='camera'
+      hands?.refreshPreview()
+      persist()
+    }
+  }
+  hands?.refreshPreview()
+}
+
 export function sensitivityPanel(){
   const lines=Object.entries(tuning).map(([key,{label,min,max,step}])=>
     `<div class="tune"><label for="${key}">${label}</label><output for="${key}" id="${key}-value"></output>
@@ -164,6 +192,7 @@ export function showSettings(app){
       <button type="button" data-look="silver"><span>Silver</span><small>Silver stardust</small></button>
       <button type="button" data-look="joy"><span>Joy</span><small>Golden pines</small></button>
     </div>
+    ${previewPanel()}
     ${sensitivityPanel()}
     <div class="options">
       ${switchControl('auto','Auto-rotate',prefs.auto)}
@@ -172,6 +201,7 @@ export function showSettings(app){
     </div>
     <div class="two"><button id="reset" class="glass">${icon('replay')}Reset view</button>
     <button id="hide-ui" class="glass">${icon('eye')}Hide controls</button></div>`,'settings')
+  bindPreview(app.hands)
   bindSensitivity()
   reflectLook()
   for(const b of sheet.inside.querySelectorAll('button[data-look]'))b.onclick=()=>app.chooseLook(b.dataset.look)

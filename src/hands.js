@@ -1,6 +1,7 @@
-import { $,sheet,notify,prefs,sensitivityPanel,bindSensitivity } from './interface.js'
+import { $,sheet,notify,prefs,sensitivityPanel,bindSensitivity,previewPanel,bindPreview } from './interface.js'
 import { icon } from './icons.js'
-import { GestureState,bones } from './gestures.js'
+import { GestureState } from './gestures.js'
+import { paintPreview } from './camera-preview.js'
 import { VideoReader } from './camera.js'
 
 export function reason(error){
@@ -37,8 +38,10 @@ export class Hands {
       <p class="hand-info">Keep your whole hand in view. Try opening it halfway. Pinch to pick up the photo nearest the ring.</p>
       <p id="camera-state" role="status"></p>
       ${canUse?`<button class="gold wide" id="start-camera">${icon('hand')}${this.active?'Stop gestures':this.busy?'Cancel':'Enable Camera'}</button>`:'<p class="notice">Open this page over HTTPS or localhost to use the camera.</p>'}
+      ${previewPanel()}
       ${sensitivityPanel()}
       <p class="fine">The hand model loads from Google. Tracking runs on your device. Camera frames are never saved or uploaded. No microphone is used. Switching tabs turns off the camera.</p>`,'hands')
+    bindPreview(this)
     bindSensitivity()
     if(canUse)$('start-camera').onclick=()=>{
       if(this.active||this.busy){this.stop();sheet.hide()}
@@ -67,12 +70,15 @@ export class Hands {
         if(attempt!==this.seq)return
         this.stop()
         notify('Tracking stopped. Open Gestures to restart.')
+      },()=>{
+        if(this.active&&prefs.showCamera)this.refreshPreview()
       })
       await this.reader.connect(stream)
       if(attempt!==this.seq)return
       this.busy=false
       this.active=true
       this.state.reset()
+      this.refreshPreview()
       $('tracker').hidden=false
       $('gesture').classList.add('active')
       sheet.hide()
@@ -93,6 +99,7 @@ export class Hands {
     this.state.reset()
     this.highlight(-1)
     $('tracker').hidden=true
+    this.refreshPreview()
     $('recognition').textContent='Show your hand'
     if($('hand-live'))$('hand-live').hidden=true
     this.bar.style.transform='scaleX(0)'
@@ -111,7 +118,7 @@ export class Hands {
   }
   detect(points,at,aspect){
     if(!this.active)return
-    this.draw(points)
+    if(!prefs.showCamera)this.refreshPreview(points)
     const {m,album,focused}=this.app
     const cursor=$('cursor')
     const calibrating=sheet.open&&['settings','hands'].includes(sheet.el.dataset.page)
@@ -159,30 +166,22 @@ export class Hands {
       else if(at-this.lastNotice>3200){notify('Add a photo in Photos first.');this.lastNotice=at}
     }
   }
-  draw(hands){
-    const ctx=this.ctx
-    ctx.clearRect(0,0,300,182)
-    const x=p=>299-298*p.x,y=p=>p.y*180
-    ctx.lineWidth=2.3
-    ctx.lineCap='round'
-    for(const hand of hands){
-      ctx.strokeStyle='rgba(202,235,255,.87)'
-      ctx.beginPath()
-      for(const ids of bones){
-        ids.forEach((id,i)=>{
-          const p=hand[id]
-          if(i)ctx.lineTo(x(p),y(p))
-          else ctx.moveTo(x(p),y(p))
-        })
+  refreshPreview(points=[]){
+    const sample=$('preview-sample')
+    if(!this.active){
+      this.ctx.clearRect(0,0,this.pad.width,this.pad.height)
+      if(sample){
+        sample.getContext('2d').clearRect(0,0,sample.width,sample.height)
+        sample.hidden=true
       }
-      ctx.stroke()
-      hand.forEach((p,i)=>{
-        const tip=i===4||i===8
-        ctx.beginPath()
-        ctx.fillStyle=tip?'#ffdd8a':'#f9f7ee'
-        ctx.arc(x(p),y(p),tip?5:2.88,0,2*Math.PI)
-        ctx.fill()
-      })
+      return
+    }
+    paintPreview(this.ctx,this.reader?.video,prefs.showCamera?null:points)
+    if(sample&&sheet.open){
+      const ctx=sample.getContext('2d')
+      ctx.clearRect(0,0,sample.width,sample.height)
+      ctx.drawImage(this.pad,0,0)
+      sample.hidden=false
     }
   }
 }
