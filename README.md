@@ -28,6 +28,10 @@
 
 You can hold any point between a tree and a cloud of stars. **Settings** has separate sliders for rotation and spread. Press **H** to hide controls, **Space** to light or scatter, and the **arrow keys** to rotate.
 
+### Choose your preview
+
+Open **Settings → Preview** or **Gestures → Preview**. **Show camera** is the default and shows a mirrored live view. **Show gestures** displays only the hand outlines and fingertips. You can choose before enabling the camera or switch during tracking. Your browser remembers the choice. The preview stays out of saved cards and films.
+
 ## Behind the lights
 
 - [Three.js and WebGL](site/src/stage.js) render the scene in real time. [Particle positions](site/src/particles.js) and [motion](site/src/motion.js) give the stars depth as they move.

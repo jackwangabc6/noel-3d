@@ -5,7 +5,22 @@
 .hand-info{margin:16px 0}
 #inside #camera-state:not(:empty){margin:12px 0;color:var(--gold)}
 #tracker{position:absolute;z-index:9;right:var(--edge);top:calc(var(--top) + 68px);border-radius:16px;background:#03152b9e;box-shadow:0 6px 30px #0002;border:1px solid #fff3;width:150px;user-select:none;backdrop-filter:blur(15px)}
-#tracker canvas{width:100%;display:block;aspect-ratio:300/182}
+#tracker canvas{width:100%;display:block;aspect-ratio:4/3;border-radius:15px 15px 0 0}
+#camera-off{z-index:1}
+.preview-panel{margin-top:14px}
+.preview-body{display:flex;align-items:center;gap:12px;margin-top:7px}
+#preview-sample{width:35%;max-width:128px;aspect-ratio:4/3;border-radius:13px;background:#020c1c;box-shadow:0 0 0 1px var(--hair)}
+.preview-choices{display:flex;gap:4px;flex:1;min-width:0;padding:4px;border-radius:16px;background:#020c1c85}
+#preview-sample:not([hidden])+.preview-choices{flex-direction:column}
+.preview-choices label{flex:1;min-width:0;position:relative;cursor:pointer}
+.preview-choices input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.preview-choices span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:4px;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.25;text-align:center}
+.preview-choices svg{width:16px;height:16px;flex:none}
+.preview-choices input:checked+span{background:#24405d;color:var(--ivory);box-shadow:inset 0 0 0 1px #e3f6ff40}
+.preview-choices input:checked+span svg{color:var(--gold)}
+.preview-choices input:focus-visible+span{outline:2px solid var(--gold);outline-offset:1px}
+body:has(#sheet[open] #preview-sample:not([hidden])) #tracker{visibility:hidden}
+@media(max-width:365px){.preview-choices span{font-size:12px;gap:3px}.preview-choices svg{width:14px;height:14px}}
 #recognition{padding:5px 4px 9px;min-height:28px;text-align:center;color:#fff0cf;display:block;font-size:12px}
 #camera-off{position:absolute;right:-5px;top:-5px;width:31px;height:31px;border:1px solid #eee5;border-radius:50%;background:#0c1e36;color:#fff}
 #camera-off svg{width:15px;height:15px}

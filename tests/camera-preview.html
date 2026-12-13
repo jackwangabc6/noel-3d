@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NOËL · Camera preview integration</title>
+<style>
+body{margin:0;background:#021124;color:white}
+iframe{display:block;border:0;width:100vw;height:100vh}
+pre{position:fixed;bottom:4px;left:6px;max-width:48vw;white-space:pre-wrap;background:#001324da;padding:10px;pointer-events:none;font:12px/1.5 monospace}
+</style>
+<iframe title="Test scene" allow="camera 'none'; microphone 'none'"></iframe>
+<pre>Camera preview · synthetic video</pre>
+<script type="module">
+// Run npm run fixtures, then npm run dev. No physical camera is used.
+const report=s=>document.querySelector('pre').textContent+='\n'+s
+const check=(ok,s)=>{if(!ok)throw Error(s);report(s)}
+const wait=async(fn,label)=>{
+  const end=performance.now()+24000
+  while(!fn()){
+    if(performance.now()>end)throw Error('Timed out: '+label)
+    await new Promise(requestAnimationFrame)
+  }
+}
+const frame=document.querySelector('iframe')
+const opts=new URLSearchParams(location.search)
+let stream,timer,calls=0
+const load=async()=>{
+  const loaded=new Promise(resolve=>frame.onload=resolve)
+  frame.src=opts.has('krystal')?'/krystal/':'/'
+  await loaded
+  const doc=frame.contentDocument
+  await wait(()=>doc.body.classList.contains('ready'),'WebGL scene')
+  return s=>doc.querySelector(s)
+}
+const source=document.createElement('canvas')
+source.width=640
+source.height=480
+const ctx=source.getContext('2d')
+const hands=new Image()
+const pixels=canvas=>canvas.getContext('2d').getImageData(0,0,320,240).data
+const hasVideo=c=>pixels(c)[3]===255
+const hasJoints=c=>{
+  const data=pixels(c)
+  if(data[3])return false
+  for(let i=3;i<data.length;i+=4)if(data[i])return true
+  return false
+}
+const key=opts.has('krystal')?'noel.cn.krystal.v1':opts.has('cn')?'noel.cn.your-name.v1':'noel.aurora.settings.v1'
+const saved=localStorage.getItem(key)
+const restore=()=>{
+  if(saved===null)localStorage.removeItem(key)
+  else localStorage.setItem(key,saved)
+}
+window.addEventListener('pagehide',restore,{once:true})
+try{
+  hands.src='/tests/tmp/right_hands.jpg'
+  await hands.decode()
+  localStorage.removeItem(key)
+  let q=await load()
+  const devices={
+    async getUserMedia(options){
+      calls++
+      check(options.audio===false,'No microphone requested')
+      stream=source.captureStream(24)
+      timer=setInterval(()=>{
+        ctx.fillStyle='#29456e'
+        ctx.fillRect(0,0,640,480)
+        ctx.drawImage(hands,0,50,640,380)
+      },40)
+      return stream
+    }
+  }
+  Object.defineProperty(frame.contentWindow.navigator,'mediaDevices',{value:devices,configurable:true})
+  const select=mode=>q('input[name=preview][value='+mode+']')
+  const close=async()=>{
+    q('#dismiss').click()
+    await wait(()=>!q('#sheet').dataset.page,'dialog closed')
+  }
+  q('#settings').click()
+  check(select('camera').checked&&!select('gestures').checked,'Camera is the default')
+  check(q('#preview-sample').hidden&&calls===0,'Settings do not start capture')
+  await close()
+  q('#gesture').click()
+  await wait(()=>q('#start-camera'),'gesture panel')
+  q('#start-camera').click()
+  const pad=q('#tracker canvas')
+  await wait(()=>!q('#tracker').hidden&&!q('#sheet').dataset.page&&hasVideo(pad),'camera pixels')
+  const track=stream.getVideoTracks()[0]
+  q('#settings').click()
+  const sample=q('#preview-sample')
+  check(!sample.hidden&&hasVideo(sample),'Settings show the live image')
+  select('gestures').click()
+  check(!hasVideo(pad)&&!hasVideo(sample),'Both views clear camera pixels immediately')
+  await wait(()=>hasJoints(sample)&&hasJoints(pad),'MediaPipe landmarks')
+  check(q('#hand-live').hidden===false,'Real tracking continues in gesture view')
+  select('camera').click()
+  check(hasVideo(pad)&&hasVideo(sample),'Switch back to live video')
+  check(track.readyState==='live'&&calls===1,'One stream across both switches')
+  if(opts.has('manual')){
+    report('Interactive preview ready')
+    await wait(()=>track.readyState==='ended','manual stop')
+  }else{
+    select('gestures').click()
+    await close()
+    q('#gesture').click()
+    await wait(()=>q('#start-camera'),'reopen gestures')
+    check(select('gestures').checked,'The two panels agree')
+    await close()
+    q('#camera-off').click()
+    check(track.readyState==='ended'&&q('#tracker').hidden&&!pixels(pad).some(Boolean),'Stopped and cleared')
+    q=await load()
+    q('#settings').click()
+    check(select('gestures').checked&&q('#tracker').hidden&&calls===1,'Saved mode survives reload without starting capture')
+    report('PASS')
+  }
+}catch(error){report('FAIL '+error.message);console.error(error)}
+finally{
+  clearInterval(timer)
+  stream?.getTracks().forEach(t=>t.stop())
+  restore()
+  window.removeEventListener('pagehide',restore)
+}
+</script>
