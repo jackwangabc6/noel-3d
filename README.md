@@ -1,10 +1,10 @@
-# NOËL · An interactive 3D Christmas tree
+# NOËL · A Wish in the Snow
 
 **A Christmas wish for you ✨** Light up the tree, hang your favorite memories, and send a little Christmas magic to a friend.
 
-[**🎄 Light up the tree**](https://jackwangabc6.github.io/noel-3d/)　·　[Make a card](#make-a-card-for-a-friend)　·　[Run locally](#run-locally)　·　[Share feedback](https://github.com/jackwangabc6/noel-3d/issues/new/choose)
+[**🎄 Light up the tree**](https://awishinthesnow.vercel.app/)　·　[Alternate link](https://jackwangabc6.github.io/noel-3d/)　·　[Make a card](#make-a-card-for-a-friend)　·　[Run locally](#run-locally)　·　[Share feedback](https://github.com/jackwangabc6/noel-3d/issues/new/choose)
 
-[![A silver Christmas tree bursts into a cloud of stars, carrying three framed winter photos under the aurora. Click to play.](docs/stardust.webp)](https://jackwangabc6.github.io/noel-3d/)
+[![A silver Christmas tree bursts into a cloud of stars, carrying three framed winter photos under the aurora. Click to play.](docs/stardust.webp)](https://awishinthesnow.vercel.app/)
 
 **Try this first.** After the fireworks, drag up halfway and let go. Now drag sideways. Watch the photos drift past each other at different depths. Drag down to bring the stars home.
 
@@ -15,7 +15,7 @@
 3. Press **Light Up the Tree**. A music box plays as one star rises. When the tree blooms, tap the sky to set off your own fireworks.
 4. Open **Save Card**. Send the PNG or a 24-second portrait or landscape film. Video export uses WebCodecs and depends on browser and device support.
 
-**Sharing the [live link](https://jackwangabc6.github.io/noel-3d/) gives your friend a fresh tree.** Send the exported file if you want them to see your photos and message.
+**Sharing the [live link](https://awishinthesnow.vercel.app/) gives your friend a fresh tree.** Send the exported file if you want them to see your photos and message.
 
 ## Move the stars
 
