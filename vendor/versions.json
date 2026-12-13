@@ -1,0 +1,10 @@
+{
+  "packages": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/great-vibes": "5.3.0",
+    "@mediapipe/tasks-vision": "0.10.34",
+    "mediabunny": "1.66.5",
+    "three": "0.180.0"
+  },
+  "handModel": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+}

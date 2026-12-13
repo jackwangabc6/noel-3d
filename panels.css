@@ -1,0 +1,79 @@
+dialog{
+  width:min(406px,calc(100vw - 32px));max-width:none;max-height:none;
+  padding:0;border:none;margin:auto;background:transparent;outline:none;overflow:visible;color:#f3f6ff;
+}
+dialog::backdrop{background:#02081957;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+dialog[open] .panel{animation:panel-open .32s cubic-bezier(.2,.65,.25,1)}
+@keyframes panel-open{from{opacity:0;transform:translateY(14px) scale(.982)}}
+.panel{
+  border-radius:26px;display:flex;flex-direction:column;position:relative;
+  max-height:min(83dvh,780px);overflow:hidden;
+  background:radial-gradient(circle at 100% 0%,#3150694f,transparent 48%),linear-gradient(142deg,#102943f7,#05162df5 55%,#061529f7);
+  box-shadow:inset 0 1px 1px #fffbeb14,0 18px 120px #03081aaa;
+}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px 25px;flex:none}
+.panel h2{font-size:19px;font-weight:500;letter-spacing:.075em;color:var(--ivory)}
+.plain{height:34px!important;width:34px!important;border-radius:50%;color:#dce6f3}
+#inside{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b8c6de60 transparent;max-height:100%;padding:0 25px 24px;line-height:1.55;min-height:0}
+#inside p,.fine{font-size:13px;color:var(--muted);line-height:1.64;letter-spacing:.015em}
+#inside .fine{font-size:12px;margin-top:16px}
+#inside strong{font-weight:500;color:#fff7e3;font-size:15px}
+.wide{width:100%;padding:0 10px!important}
+#inside button.gold,#inside .two .glass{font-size:14px;height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{padding:0 7px}
+.card-mode h3{margin:8px 0 5px;font-size:16px;color:var(--ivory);font-weight:500;letter-spacing:.06em}
+.card-mode h3 small{margin-left:5px;font-size:12px;color:var(--muted)}
+.card-mode+.card-mode{margin-top:22px;padding-top:13px;border-top:1px solid #beddfc2b}
+.film-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:15px 0;padding:4px;background:#020c1c85;border-radius:22px}
+.film-format{border-radius:19px;display:flex;gap:8px;justify-content:center;align-items:center;font-size:13px;height:37px;color:#aabed6}
+.film-format[aria-pressed=true]{background:#24405d;color:var(--ivory);box-shadow:inset 0 0 0 1px #e3f6ff29}
+.film-format i{display:block;border:1px solid currentColor;border-radius:2px}
+.film-feature{padding:0 3px 12px}
+.film-feature .switch{font-size:13px}
+.music-credit,.progress-label{display:flex;align-items:center;gap:10px}
+.music-credit svg{width:17px;height:17px;flex:none;color:#edcf90}
+.music-credit span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet[data-page=keepsake] .wide{height:45px;margin-top:15px;font-size:14px}
+#sheet[data-page=keepsake] .wide:disabled{opacity:.58;cursor:progress}
+.reel{display:block;width:auto;height:auto;max-height:43dvh;max-width:100%;margin:auto;object-fit:contain;background:#031535;border-radius:12px}
+.progress-label{margin-top:12px;justify-content:space-between;font-size:13px}
+#progress-count{color:var(--ivory);font-variant-numeric:tabular-nums}
+#render-progress{display:block;width:100%;accent-color:#ffda93;margin-top:9px;height:6px;border:0;overflow:hidden;border-radius:9px}
+#render-progress::-webkit-progress-bar{background:#203d54}
+#render-progress::-webkit-progress-value{background:linear-gradient(90deg,#edb562,#fff1b6)}
+.two svg,.form button svg,.wide svg{width:17px;height:17px}
+.form{display:grid;gap:17px;margin-top:4px}
+.form label{font-size:13px;color:#f0f4fa}
+input[type=text]{display:block;margin-top:7px;border:1px solid #c8dbfc36;outline:none;color:white;background:#010b1f63;border-radius:13px;width:100%;height:46px;font-size:16px;padding:0 14px;transition:border-color .2s,box-shadow .2s;user-select:text}
+input[type=text]:focus{border-color:#ffe3a1b3;box-shadow:0 0 0 3px #ffe3a113}
+.edit-preview{text-align:center;border:1px solid var(--hair);border-radius:16px;background:linear-gradient(#06142ca6,#041327cb),url('./assets/polar-night.png') center 40% / cover;min-height:94px;display:grid;align-content:center;gap:4px;padding:14px 8px}
+#inside .edit-preview p{font:400 34px/1.25 Vibes,KaiTi,serif;letter-spacing:0;color:var(--ivory);overflow-wrap:anywhere}
+.edit-preview span{color:#ffe0a2;font:italic 500 23px/1.2 Noel,Georgia,serif;overflow-wrap:anywhere}
+.help-list{display:grid;gap:15px;margin:2px 0 17px}
+.help-list>div{display:flex;align-items:flex-start;gap:13px}
+.help-list svg{flex:none;stroke:var(--gold);width:21px;margin-top:2px}
+.help-list p{margin-top:3px}
+.options{border-block:1px solid var(--hair);padding:8px 0;margin:12px 0 17px}
+.switch{min-height:40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:.02em;cursor:pointer;position:relative}
+.switch input{position:absolute;opacity:0;width:38px;height:26px;right:0;margin:0}
+.switch i{width:38px;height:22px;border-radius:14px;background:#ffffff30;transition:background .26s}
+.switch i:after{content:"";display:block;width:16px;height:16px;background:#f8f7f1;border-radius:50%;margin:3px;transition:transform .23s,background .23s}
+.switch input:checked+i{background:var(--gold)}
+.switch input:checked+i:after{transform:translateX(16px);background:#433a2c}
+.switch input:focus-visible+i{outline:1px solid var(--ivory);outline-offset:2px}
+dialog #notice{top:auto;bottom:5px;background:#0c1f3b;box-shadow:0 4px 40px #000d;border-color:#ffe3a166}
+@media(min-width:780px) and (min-height:520px){
+  dialog[data-page=music],dialog[data-page=photos],dialog[data-page=hands],dialog[data-page=help]{margin:auto max(18px,2.6vw) auto auto;width:clamp(336px,31.5vw,415px)}
+  dialog[data-page=music]::backdrop,dialog[data-page=photos]::backdrop,dialog[data-page=hands]::backdrop,dialog[data-page=help]::backdrop{background:linear-gradient(90deg,transparent 25%,#02091940);backdrop-filter:none;-webkit-backdrop-filter:none}
+  dialog[data-page=music] .panel,dialog[data-page=photos] .panel,dialog[data-page=hands] .panel,dialog[data-page=help] .panel{max-height:90dvh}
+}
+@media(max-width:600px){
+  dialog{width:min(430px,calc(100vw - 22px))}
+  .panel-heading{padding:14px 13px 11px 20px}#inside{padding:0 20px 21px}
+  .desktop{display:none}
+  .panel{max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:23px}
+}
+@media(max-height:480px){.panel{max-height:94dvh}.panel-heading{padding:10px 14px 8px 20px}.form{gap:9px}.edit-preview{display:none}}
+
+#inside .two button,#inside .film-modes button,#inside .wide{letter-spacing:.015em;white-space:normal}
